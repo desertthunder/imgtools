@@ -19,11 +19,8 @@ from images import (
 
 console = Console(no_color=bool(os.environ.get("NO_COLOR")))
 
-# TODO: default output dir should be dist, not .sandbox
-_DEFAULT_RANDOM_OUTPUT = Path(".sandbox/random-picsum.jpg")
-
-# TODO: make this an StrEnum
-_SOURCE_CHOICES = ["PICSUM", "LOREM", "DICEBEAR", "PLACEHOLD"]
+_DEFAULT_OUTPUT_DIR = Path("dist")
+_DEFAULT_RANDOM_OUTPUT = _DEFAULT_OUTPUT_DIR / "random-picsum.jpg"
 
 
 class ImgtoolsGroup(click.Group):
@@ -85,7 +82,7 @@ def convert(file: Path, target_format: str, output_path: Path | None) -> None:
     "--src",
     "--source",
     "source",
-    type=click.Choice(_SOURCE_CHOICES, case_sensitive=False),
+    type=click.Choice(sorted(RandomImageSource.fset()), case_sensitive=False),
     default=RandomImageSource.PICSUM.value,
     show_default=True,
     help="Random image source.",
@@ -150,7 +147,7 @@ def random(
 def _default_conversion_output(file: Path, target_format: str) -> Path:
     """Build the default output path for a converted image."""
     extension = _default_extension(target_format)
-    return Path(".sandbox") / f"{file.stem}.{extension}"
+    return _DEFAULT_OUTPUT_DIR / f"{file.stem}.{extension}"
 
 
 def _default_extension(target_format: str) -> str:

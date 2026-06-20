@@ -10,7 +10,7 @@ uv run imgtools <file> -t PNG -o path/to/output.png
 uv run imgtools <file> --to JPEG --out path/to/output.jpg
 ```
 
-Without `-t` and `-o`, conversion defaults to PNG output at `.sandbox/<input-name>.png`.
+Without `-t` and `-o`, conversion defaults to PNG output at `dist/<input-name>.png`.
 
 ## Random Images
 
@@ -18,7 +18,7 @@ Download a random Picsum image:
 
 ```sh
 uv run imgtools random
-uv run imgtools random --source PICSUM --out .sandbox/picsum.jpg
+uv run imgtools random --source PICSUM --out dist/picsum.jpg
 ```
 
 `LOREM` is also accepted as an alias for Picsum.
@@ -26,7 +26,7 @@ uv run imgtools random --source PICSUM --out .sandbox/picsum.jpg
 Download from DiceBear:
 
 ```sh
-uv run imgtools random --source DICEBEAR --out .sandbox/avatar.svg
+uv run imgtools random --source DICEBEAR --out dist/avatar.svg
 ```
 
 Download from placehold.co:
@@ -35,7 +35,7 @@ Download from placehold.co:
 uv run imgtools random --source PLACEHOLD \
   --width 640 --height 360 \
   --color 0f172a --text-color ffffff --text imgtools \
-  --out .sandbox/placeholder.png
+  --out dist/placeholder.png
 ```
 
 ---

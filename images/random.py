@@ -1,7 +1,4 @@
-"""Random image download sources.
-
-TODO: this module should be random.py
-"""
+"""Random image download sources."""
 
 from __future__ import annotations
 
@@ -20,8 +17,14 @@ class RandomImageSource(StrEnum):
     """Supported random image source names."""
 
     PICSUM = "PICSUM"
+    LOREM = "LOREM"
     DICEBEAR = "DICEBEAR"
     PLACEHOLD = "PLACEHOLD"
+
+    @classmethod
+    def fset(cls) -> frozenset[str]:
+        """Return this enum's values as a frozen set."""
+        return frozenset(item.value for item in cls)
 
 
 def download_random_image(
@@ -36,7 +39,7 @@ def download_random_image(
     """Download a random image from a supported source.
 
     Args:
-        source: Source name, such as PICSUM, DICEBEAR, or PLACEHOLD.
+        source: Source name, such as PICSUM, LOREM, DICEBEAR, or PLACEHOLD.
         output_path: Destination path for the downloaded image.
         width: Requested image width for sources that support dimensions.
         height: Requested image height for sources that support dimensions.
@@ -80,13 +83,10 @@ def download_random_image(
 
 def _normalize_source(source: str | RandomImageSource) -> RandomImageSource:
     normalized = str(source).strip().upper()
-    if normalized == "LOREM":
-        normalized = RandomImageSource.PICSUM.value
-
     try:
         return RandomImageSource(normalized)
     except ValueError as exc:
-        choices = ", ".join([*(item.value for item in RandomImageSource), "LOREM"])
+        choices = ", ".join(sorted(RandomImageSource.fset()))
         raise ImageConversionError(
             f"Unsupported random image source '{source}'. Choose one of: {choices}."
         ) from exc
@@ -105,7 +105,7 @@ def _random_image_url(
     text_color: str,
     text: str,
 ) -> str:
-    if source is RandomImageSource.PICSUM:
+    if source in {RandomImageSource.PICSUM, RandomImageSource.LOREM}:
         return f"https://picsum.photos/{width}/{height}"
 
     if source is RandomImageSource.DICEBEAR:

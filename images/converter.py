@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
 from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-# TODO: StrEnum with an fset method
-_RASTER_INPUT_FORMATS = frozenset({"PNG", "JPEG", "WEBP"})
-_SVG_INPUT_FORMATS = frozenset({"SVG"})
-
-# TODO: StrEnum with an fset method
-_OUTPUT_FORMATS = frozenset({"PNG", "JPEG", "WEBP", "ICO"})
 _FORMAT_ALIASES = {"JPG": "JPEG"}
 
 
@@ -20,14 +15,52 @@ class ImageConversionError(Exception):
     """Raised when an image cannot be converted as requested."""
 
 
+class RasterInputFormat(StrEnum):
+    """Raster image formats imgtools can read."""
+
+    PNG = "PNG"
+    JPEG = "JPEG"
+    WEBP = "WEBP"
+
+    @classmethod
+    def fset(cls) -> frozenset[str]:
+        """Return this enum's values as a frozen set."""
+        return frozenset(item.value for item in cls)
+
+
+class SvgInputFormat(StrEnum):
+    """Vector image formats imgtools can read."""
+
+    SVG = "SVG"
+
+    @classmethod
+    def fset(cls) -> frozenset[str]:
+        """Return this enum's values as a frozen set."""
+        return frozenset(item.value for item in cls)
+
+
+class OutputFormat(StrEnum):
+    """Image formats imgtools can write."""
+
+    PNG = "PNG"
+    JPEG = "JPEG"
+    WEBP = "WEBP"
+    ICO = "ICO"
+
+    @classmethod
+    def fset(cls) -> frozenset[str]:
+        """Return this enum's values as a frozen set."""
+        return frozenset(item.value for item in cls)
+
+
 def supported_input_formats() -> tuple[str, ...]:
     """Return the image formats imgtools can read."""
-    return tuple(sorted(_RASTER_INPUT_FORMATS | _SVG_INPUT_FORMATS))
+    return tuple(sorted(RasterInputFormat.fset() | SvgInputFormat.fset()))
 
 
 def supported_output_formats() -> tuple[str, ...]:
     """Return the image formats imgtools can write."""
-    return tuple(sorted(_OUTPUT_FORMATS))
+    return tuple(sorted(OutputFormat.fset()))
 
 
 def normalize_format(format_name: str) -> str:
@@ -56,7 +89,7 @@ def convert_image(
     destination = Path(output_path)
     output_format = normalize_format(target_format)
 
-    if output_format not in _OUTPUT_FORMATS:
+    if output_format not in OutputFormat.fset():
         raise ImageConversionError(
             f"Unsupported output format '{target_format}'. "
             f"Choose one of: {', '.join(supported_output_formats())}."
@@ -82,7 +115,7 @@ def convert_image(
 def _open_supported_image(source: Path) -> Image.Image:
     input_format = normalize_format(source.suffix.removeprefix("."))
 
-    if input_format in _SVG_INPUT_FORMATS:
+    if input_format in SvgInputFormat.fset():
         try:
             import cairosvg
 
@@ -101,7 +134,7 @@ def _open_supported_image(source: Path) -> Image.Image:
             f"Unsupported or unreadable image: {source}"
         ) from exc
 
-    if detected_format not in _RASTER_INPUT_FORMATS:
+    if detected_format not in RasterInputFormat.fset():
         image.close()
         raise ImageConversionError(
             f"Unsupported input format '{detected_format}'. "
