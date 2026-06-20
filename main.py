@@ -131,10 +131,8 @@ def random(
         downloaded_path = download_random_image(
             source=source,
             output_path=output_path,
-            width=width,
-            height=height,
-            color=color,
-            text_color=text_color,
+            dimensions=(width, height),
+            colors=(color, text_color),
             text=text,
         )
     except ImageConversionError as exc:

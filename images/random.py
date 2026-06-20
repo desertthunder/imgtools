@@ -11,6 +11,8 @@ from urllib.request import Request, urlopen
 from images.converter import ImageConversionError
 
 _HTTP_TIMEOUT_SECONDS = 30
+Dimensions = tuple[int, int]
+Colors = tuple[str, str]
 
 
 class RandomImageSource(StrEnum):
@@ -30,12 +32,8 @@ class RandomImageSource(StrEnum):
 def download_random_image(
     source: str | RandomImageSource,
     output_path: Path | str,
-    # TODO: these could be a dimensions tuple
-    width: int = 640,
-    height: int = 480,
-    # TODO: these could be a color tuple
-    color: str = "0f172a",
-    text_color: str = "ffffff",
+    dimensions: Dimensions = (640, 480),
+    colors: Colors = ("0f172a", "ffffff"),
     text: str = "imgtools",
 ) -> Path:
     """Download a random image from a supported source.
@@ -44,10 +42,8 @@ def download_random_image(
         source: Case-insensitive source name, such as PICSUM, LOREM, DICEBEAR,
             or PLACEHOLD.
         output_path: Destination path for the downloaded image.
-        width: Requested image width for sources that support dimensions.
-        height: Requested image height for sources that support dimensions.
-        color: Background color for placehold.co images.
-        text_color: Text color for placehold.co images.
+        dimensions: Requested image width and height.
+        colors: Background and text colors for placehold.co images.
         text: Display text for placehold.co images.
 
     Returns:
@@ -58,14 +54,12 @@ def download_random_image(
     """
     destination = Path(output_path)
     image_source = _normalize_source(source)
-    _validate_dimensions(width=width, height=height)
+    _validate_dimensions(dimensions)
 
     url = _random_image_url(
         source=image_source,
-        width=width,
-        height=height,
-        color=color,
-        text_color=text_color,
+        dimensions=dimensions,
+        colors=colors,
         text=text,
     )
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -95,19 +89,19 @@ def _normalize_source(source: str | RandomImageSource) -> RandomImageSource:
         ) from exc
 
 
-def _validate_dimensions(width: int, height: int) -> None:
+def _validate_dimensions(dimensions: Dimensions) -> None:
+    width, height = dimensions
     if width < 1 or height < 1:
         raise ImageConversionError("Width and height must be positive integers.")
 
 
 def _random_image_url(
     source: RandomImageSource,
-    width: int,
-    height: int,
-    color: str,
-    text_color: str,
+    dimensions: Dimensions,
+    colors: Colors,
     text: str,
 ) -> str:
+    width, height = dimensions
     if source in {RandomImageSource.PICSUM, RandomImageSource.LOREM}:
         return f"https://picsum.photos/{width}/{height}"
 
@@ -115,6 +109,7 @@ def _random_image_url(
         query = urlencode({"seed": "imgtools"})
         return f"https://api.dicebear.com/9.x/shapes/svg?{query}"
 
+    color, text_color = colors
     background = _normalize_hex_color(color)
     foreground = _normalize_hex_color(text_color)
     label = quote(text)
