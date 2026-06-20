@@ -49,7 +49,7 @@ def cli() -> None:
     default="PNG",
     show_default=True,
     metavar="FORMAT",
-    help="Target format: PNG, JPEG, WEBP, or ICO.",
+    help="Target format: PNG, JPEG, WEBP, or ICO. Case-insensitive.",
 )
 @click.option(
     "-o",
@@ -85,7 +85,7 @@ def convert(file: Path, target_format: str, output_path: Path | None) -> None:
     type=click.Choice(sorted(RandomImageSource.fset()), case_sensitive=False),
     default=RandomImageSource.PICSUM.value,
     show_default=True,
-    help="Random image source.",
+    help="Random image source. Case-insensitive.",
 )
 @click.option(
     "-o",

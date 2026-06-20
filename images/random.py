@@ -30,8 +30,10 @@ class RandomImageSource(StrEnum):
 def download_random_image(
     source: str | RandomImageSource,
     output_path: Path | str,
+    # TODO: these could be a dimensions tuple
     width: int = 640,
     height: int = 480,
+    # TODO: these could be a color tuple
     color: str = "0f172a",
     text_color: str = "ffffff",
     text: str = "imgtools",
@@ -39,7 +41,8 @@ def download_random_image(
     """Download a random image from a supported source.
 
     Args:
-        source: Source name, such as PICSUM, LOREM, DICEBEAR, or PLACEHOLD.
+        source: Case-insensitive source name, such as PICSUM, LOREM, DICEBEAR,
+            or PLACEHOLD.
         output_path: Destination path for the downloaded image.
         width: Requested image width for sources that support dimensions.
         height: Requested image height for sources that support dimensions.

@@ -64,7 +64,7 @@ def supported_output_formats() -> tuple[str, ...]:
 
 
 def normalize_format(format_name: str) -> str:
-    """Normalize an image format name for validation and Pillow output."""
+    """Normalize a case-insensitive image format name for validation and output."""
     normalized = format_name.strip().upper()
     return _FORMAT_ALIASES.get(normalized, normalized)
 
@@ -77,7 +77,7 @@ def convert_image(
     Args:
         input_path: Path to a supported input image.
         output_path: Destination path for the converted image.
-        target_format: Output format such as PNG, JPEG, WEBP, or ICO.
+        target_format: Case-insensitive output format such as PNG, JPEG, WEBP, or ICO.
 
     Returns:
         The output path after the converted file is written.
